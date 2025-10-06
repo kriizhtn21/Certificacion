@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesorías - Tutoriza</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <span class="logo-text">Tutoriza</span>
+            </div>
+            <nav class="nav">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/logout" class="nav-link">Cerrar Sesión</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="main-title">Gestión de Asesorías</h1>
+                <p class="subtitle">Solicita y gestiona tus asesorías académicas.</p>
+            </div>
+
+            <div class="asesorias-layout">
+                <!-- Formulario de nueva asesoría -->
+                <div class="form-section">
+                    <div class="form-card">
+                        <h2 class="form-title">Solicitar Nueva Asesoría</h2>
+                        <form action="/solicitar_asesoria" method="POST" class="form">
+                            <div class="form-group">
+                                <label for="materia">Materia</label>
+                                <input type="text" id="materia" name="materia" required 
+                                       placeholder="Ej: Matemáticas, Física, Química...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="descripcion">Descripción</label>
+                                <textarea id="descripcion" name="descripcion" rows="4" required 
+                                          placeholder="Describe qué temas necesitas repasar o en qué necesitas ayuda..."></textarea>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fecha_solicitud">Fecha</label>
+                                    <input type="date" id="fecha_solicitud" name="fecha_solicitud" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hora_solicitud">Hora</label>
+                                    <input type="time" id="hora_solicitud" name="hora_solicitud" required>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Solicitar Asesoría</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lista de asesorías -->
+                <div class="asesorias-section">
+                    <h2>Mis Asesorías</h2>
+                    
+                    {% if asesorias %}
+                        <div class="asesorias-list">
+                            {% for asesoria in asesorias %}
+                            <div class="asesoria-card">
+                                <div class="asesoria-header">
+                                    <h3>{{ asesoria.materia }}</h3>
+                                    <span class="estado-badge estado-{{ asesoria.estado }}">
+                                        {{ asesoria.estado.title() }}
+                                    </span>
+                                </div>
+                                
+                                <p class="asesoria-desc">{{ asesoria.descripcion }}</p>
+                                
+                                <div class="asesoria-meta">
+                                    <div class="meta-item">
+                                        <span class="meta-icon">📅</span>
+                                        <span>{{ asesoria.fecha_solicitud }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-icon">🕐</span>
+                                        <span>{{ asesoria.hora_solicitud }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-icon">👤</span>
+                                        <span>{{ asesoria.nombre }} {{ asesoria.apellido }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="asesoria-actions">
+                                    {% if asesoria.estado == 'pendiente' %}
+                                        <button class="btn btn-sm btn-secondary">Editar</button>
+                                        <button class="btn btn-sm btn-danger">Cancelar</button>
+                                    {% elif asesoria.estado == 'confirmada' %}
+                                        <button class="btn btn-sm btn-success">Ver Detalles</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-icon">📚</div>
+                            <h3>No tienes asesorías aún</h3>
+                            <p>Solicita tu primera asesoría usando el formulario de la izquierda.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Tutoriza. Plataforma profesional de asesorías académicas.</p>
+        </footer>
+    </div>
+
+    <!-- Mensajes Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        // Establecer fecha mínima como hoy
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('fecha_solicitud').min = today;
+
+        // Auto-ocultar mensajes flash
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function(message) {
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Tutoriza</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <span class="logo-text">Tutoriza</span>
+            </div>
+            <nav class="nav">
+                <a href="/asesorias" class="nav-link">Asesorías</a>
+                <a href="/logout" class="nav-link">Cerrar Sesión</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="welcome-section">
+                <h1 class="main-title">¡Bienvenid@, {{ usuario.nombre }}!</h1>
+            </div>
+
+            <!-- Botón para solicitar asesoría -->
+            <div class="actions-header">
+                <a href="/solicitar_asesoria" class="btn btn-primary btn-large">
+                    <span class="btn-icon">📝</span>
+                    Solicitar Asesoría
+                </a>
+            </div>
+
+            <!-- Lista de todas las asesorías -->
+            <div class="asesorias-section">
+                <h2>Todas las Asesorías</h2>
+                
+                {% if asesorias %}
+                <div class="asesorias-table-container">
+                    <table class="asesorias-table">
+                        <thead>
+                            <tr>
+                                <th>Materia</th>
+                                <th>Fecha</th>
+                                <th>Solicitante</th>
+                                <th>Tutor</th>
+                                <th>Duración</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asesoria in asesorias %}
+                            <tr>
+                                <td class="materia-cell">
+                                    <strong>{{ asesoria.materia }}</strong>
+                                </td>
+                                <td class="fecha-cell">
+                                    {{ asesoria.fecha_solicitud }}
+                                </td>
+                                <td class="solicitante-cell">
+                                    {{ asesoria.nombre }} {{ asesoria.apellido }}
+                                </td>
+                                <td class="tutor-cell">
+                                    {% if asesoria.tutor_nombre %}
+                                        {{ asesoria.tutor_nombre }} {{ asesoria.tutor_apellido }}
+                                    {% else %}
+                                        <span class="sin-tutor">Sin tutor asignado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="duracion-cell">
+                                    <span class="duracion-badge">{{ asesoria.hora_solicitud }} hora{{ 's' if asesoria.hora_solicitud != 1 else '' }}</span>
+                                </td>
+                                <td class="estado-cell">
+                                    <span class="estado-badge estado-{{ asesoria.estado }}">
+                                        {{ asesoria.estado.title() }}
+                                    </span>
+                                </td>
+                                <td class="acciones-cell">
+                                    <div class="acciones-buttons">
+                                        <a href="/ver_asesoria/{{ asesoria.id }}" class="btn btn-sm btn-primary">Ver</a>
+                                        {% if asesoria.usuario_id == session.usuario_id %}
+                                        <a href="/editar_asesoria/{{ asesoria.id }}" class="btn btn-sm btn-secondary">Editar</a>
+                                        <button onclick="confirmarBorrar({{ asesoria.id }})" class="btn btn-sm btn-danger">Borrar</button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📚</div>
+                    <h3>No hay asesorías disponibles</h3>
+                    <p>No se han creado asesorías aún.</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Tutoriza. Plataforma profesional de asesorías académicas.</p>
+        </footer>
+    </div>
+
+    <!-- Mensajes Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        // Función para confirmar borrado
+        function confirmarBorrar(asesoriaId) {
+            if (confirm('¿Estás seguro de que quieres borrar esta asesoría?')) {
+                // Crear un formulario para enviar la petición DELETE
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/borrar_asesoria/' + asesoriaId;
+                
+                // Agregar token CSRF si es necesario
+                const csrfToken = document.createElement('input');
+                csrfToken.type = 'hidden';
+                csrfToken.name = '_method';
+                csrfToken.value = 'DELETE';
+                form.appendChild(csrfToken);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Auto-ocultar mensajes flash
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function(message) {
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

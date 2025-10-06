@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Asesoría - Tutoriza</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <span class="logo-text">Tutoriza</span>
+            </div>
+            <nav class="nav">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/asesorias" class="nav-link">Asesorías</a>
+                <a href="/logout" class="nav-link">Cerrar Sesión</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="main-title">Solicitar Nueva Asesoría</h1>
+                <a href="/dashboard" class="btn btn-secondary">← Volver al Dashboard</a>
+            </div>
+
+            <div class="form-section">
+                <div class="form-card">
+                    <h2 class="form-title">Crear Nueva Asesoría</h2>
+                    <form action="/solicitar_asesoria" method="POST" class="form" id="asesoriaForm">
+                        <div class="form-group">
+                            <label for="materia">Materia <span class="required">*</span></label>
+                            <input type="text" id="materia" name="materia" required 
+                                   maxlength="50"
+                                   placeholder="Ej: Matemáticas, Física, Química...">
+                            <div class="form-help">
+                                Máximo 50 caracteres. <span id="materia-count">0/50</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="descripcion">Descripción <span class="required">*</span></label>
+                            <textarea id="descripcion" name="descripcion" rows="4" required 
+                                      maxlength="50"
+                                      placeholder="Describe qué temas necesitas repasar o en qué necesitas ayuda..."></textarea>
+                            <div class="form-help">
+                                Mínimo 10 caracteres, máximo 50. <span id="descripcion-count">0/50</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fecha_solicitud">Fecha <span class="required">*</span></label>
+                                <input type="date" id="fecha_solicitud" name="fecha_solicitud" required>
+                                <div class="form-help">
+                                    Mínimo: 6 de octubre de 2024
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="hora_solicitud">Horas <span class="required">*</span></label>
+                                <input type="number" id="hora_solicitud" name="hora_solicitud" required
+                                       min="1" max="8" step="1"
+                                       placeholder="Ej: 2">
+                                <div class="form-help">
+                                    Número de horas (1-8)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tutor_id">Tutor <span class="required">*</span></label>
+                            <select id="tutor_id" name="tutor_id" required class="form-select">
+                                <option value="">Selecciona un tutor</option>
+                                {% for tutor in tutores %}
+                                <option value="{{ tutor.id }}">{{ tutor.nombre }} {{ tutor.apellido }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-help">
+                                Selecciona el tutor que te ayudará con la asesoría
+                            </div>
+                        </div>
+
+                        <div class="form-info">
+                            <div class="info-card">
+                                <h3>📋 Información Importante</h3>
+                                <ul>
+                                    <li><strong>Materia:</strong> Máximo 50 caracteres</li>
+                                    <li><strong>Fecha:</strong> No puede ser anterior al 6 de octubre de 2024</li>
+                                    <li><strong>Horas:</strong> Número entero de 1 a 8 horas</li>
+                                    <li><strong>Descripción:</strong> Mínimo 10, máximo 50 caracteres</li>
+                                    <li><strong>Tutor:</strong> Selecciona un usuario registrado (no puedes ser tu propio tutor)</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Solicitar Asesoría</button>
+                            <a href="/dashboard" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Tutoriza. Plataforma profesional de asesorías académicas.</p>
+        </footer>
+    </div>
+
+    <!-- Mensajes Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        // Establecer fecha mínima (6 de octubre de 2024)
+        const fechaMinima = '2024-10-06';
+        const today = new Date().toISOString().split('T')[0];
+        const fechaInicial = today >= fechaMinima ? today : fechaMinima;
+        
+        document.getElementById('fecha_solicitud').min = fechaInicial;
+        document.getElementById('fecha_solicitud').value = fechaInicial;
+
+        // Contador de caracteres para materia
+        const materiaInput = document.getElementById('materia');
+        const materiaCount = document.getElementById('materia-count');
+        
+        materiaInput.addEventListener('input', function() {
+            const length = this.value.length;
+            materiaCount.textContent = `${length}/50`;
+            
+            if (length > 50) {
+                materiaCount.style.color = '#ef4444';
+            } else if (length > 40) {
+                materiaCount.style.color = '#f59e0b';
+            } else {
+                materiaCount.style.color = '#64748b';
+            }
+        });
+
+        // Contador de caracteres para descripción
+        const descripcionInput = document.getElementById('descripcion');
+        const descripcionCount = document.getElementById('descripcion-count');
+        
+        descripcionInput.addEventListener('input', function() {
+            const length = this.value.length;
+            descripcionCount.textContent = `${length}/50`;
+            
+            if (length > 50) {
+                descripcionCount.style.color = '#ef4444';
+            } else if (length > 40) {
+                descripcionCount.style.color = '#f59e0b';
+            } else {
+                descripcionCount.style.color = '#64748b';
+            }
+        });
+
+        // Validación de horas
+        const horaInput = document.getElementById('hora_solicitud');
+        horaInput.addEventListener('change', function() {
+            const horas = parseInt(this.value);
+            if (horas > 8) {
+                alert('Las horas no pueden ser más de 8');
+                this.value = 8;
+            } else if (horas < 1) {
+                alert('Las horas deben ser al menos 1');
+                this.value = 1;
+            }
+        });
+
+        // Validación de fecha mínima
+        const fechaInput = document.getElementById('fecha_solicitud');
+        fechaInput.addEventListener('change', function() {
+            const fechaSeleccionada = new Date(this.value);
+            const fechaMin = new Date('2024-10-06');
+            const fechaActual = new Date();
+            
+            if (fechaSeleccionada < fechaMin) {
+                alert('La fecha no puede ser anterior al 6 de octubre de 2024');
+                this.value = fechaInicial;
+            } else if (fechaSeleccionada < fechaActual.setHours(0,0,0,0)) {
+                alert('La fecha no puede ser anterior a hoy');
+                this.value = today;
+            }
+        });
+
+        // Validación del formulario antes de enviar
+        document.getElementById('asesoriaForm').addEventListener('submit', function(e) {
+            const materia = document.getElementById('materia').value;
+            const descripcion = document.getElementById('descripcion').value;
+            const fecha = document.getElementById('fecha_solicitud').value;
+            const horas = parseInt(document.getElementById('hora_solicitud').value);
+            
+            let errores = [];
+            
+            if (materia.length > 50) {
+                errores.push('La materia no puede tener más de 50 caracteres');
+            }
+            
+            if (descripcion.length < 10) {
+                errores.push('La descripción debe tener al menos 10 caracteres');
+            } else if (descripcion.length > 50) {
+                errores.push('La descripción no puede tener más de 50 caracteres');
+            }
+            
+            const fechaSeleccionada = new Date(fecha);
+            const fechaMin = new Date('2024-10-06');
+            if (fechaSeleccionada < fechaMin) {
+                errores.push('La fecha no puede ser anterior al 6 de octubre de 2024');
+            }
+            
+            if (horas > 8) {
+                errores.push('Las horas no pueden ser más de 8');
+            } else if (horas < 1) {
+                errores.push('Las horas deben ser al menos 1');
+            }
+            
+            if (errores.length > 0) {
+                e.preventDefault();
+                alert('Errores encontrados:\n' + errores.join('\n'));
+            }
+        });
+
+        // Auto-ocultar mensajes flash
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function(message) {
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
